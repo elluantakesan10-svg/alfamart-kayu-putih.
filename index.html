@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Kepegawaian Alfamart Kayu Putih</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- HALAMAN LOGIN -->
+  <div id="login-screen" class="login-screen no-print">
+    <div class="login-box">
+      <div class="login-brand">ALFAMART KAYU PUTIH</div>
+      <p class="login-subtitle">Sistem Informasi Kepegawaian</p>
+      <form id="form-login">
+        <label for="login-username">Username</label>
+        <input type="text" id="login-username" placeholder="Masukkan username (admin)" required>
+
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" placeholder="Masukkan password (123123)" required>
+
+        <p id="login-error" class="login-error"></p>
+        <button type="submit" class="btn btn-primary btn-full">Masuk Sistem</button>
+      </form>
+      <div class="login-info">
+        <span>Penulis & Admin Sistem: <strong>ELLUAN TAKESAN</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="app-container" class="app-container" style="display: none;">
+    <!-- Sidebar Navigasi (5 Fitur Utama + Profil Admin) -->
+    <aside class="sidebar no-print">
+      <div class="brand">
+        <div class="brand-logo">ALFAMART</div>
+        <span>Kayu Putih</span>
+      </div>
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="dashboard">1. Dashboard & Statistik</button>
+        <button class="nav-btn" data-tab="pegawai">2. Data Pegawai (70)</button>
+        <button class="nav-btn" data-tab="absensi">3. Absensi & Shift Toko</button>
+        <button class="nav-btn" data-tab="mutasi">4. Mutasi & Penempatan</button>
+        <button class="nav-btn" data-tab="gaji">5. Rekap Penggajian</button>
+        <button class="nav-btn" data-tab="profil">Profil Admin & Penulis</button>
+      </nav>
+      <div class="admin-card">
+        <div class="admin-avatar">ET</div>
+        <div class="admin-meta">
+          <small>ADMIN & PENULIS</small>
+          <strong>ELLUAN TAKESAN</strong>
+          <span>Alfamart Kayu Putih</span>
+        </div>
+        <button onclick="logoutSistem()" class="btn btn-logout">Keluar / Logout</button>
+      </div>
+    </aside>
+
+    <!-- Konten Utama -->
+    <main class="main-content">
+      <header class="topbar no-print">
+        <h1 id="page-title">Dashboard Kepegawaian Alfamart Kayu Putih</h1>
+        <div class="topbar-actions">
+          <button onclick="bukaTabProfil()" class="admin-badge-btn">👤 ADMIN: ELLUAN TAKESAN</button>
+          <button onclick="cetakLaporan()" class="btn btn-print">🖨️ Cetak Laporan</button>
+        </div>
+      </header>
+
+      <!-- Header Khusus Mode Cetak (Print) -->
+      <div class="print-header">
+        <h2>PT SUMBER ALFARIA TRIJAYA, Tbk (ALFAMART KAYU PUTIH)</h2>
+        <p>Unit Operasional & Kepegawaian Alfamart Kayu Putih</p>
+        <hr>
+        <div class="print-meta">
+          <span id="print-doc-title">Laporan Data Kepegawaian Alfamart Kayu Putih</span>
+          <span>Dicetak oleh: <strong>ADMIN ALFAMART - ELLUAN TAKESAN</strong></span>
+        </div>
+      </div>
+
+      <!-- FITUR 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-content active">
+        <div class="stats-grid">
+          <div class="stat-card border-red">
+            <h3>Total Pegawai Kayu Putih</h3>
+            <p class="stat-num" id="stat-total">70</p>
+            <span>Tersebar di 10 Unit Kayu Putih</span>
+          </div>
+          <div class="stat-card border-blue">
+            <h3>Pegawai Tetap</h3>
+            <p class="stat-num" id="stat-tetap">0</p>
+            <span>Karyawan Kartap</span>
+          </div>
+          <div class="stat-card border-yellow">
+            <h3>Pegawai Kontrak (PKWT)</h3>
+            <p class="stat-num" id="stat-kontrak">0</p>
+            <span>Masa Kontrak Aktif</span>
+          </div>
+          <div class="stat-card border-green">
+            <h3>Hadir Hari Ini</h3>
+            <p class="stat-num" id="stat-hadir">0</p>
+            <span>Shift Pagi & Siang</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Distribusi Pegawai Per Unit Alfamart Kayu Putih</h3>
+          <div id="distribusi-container" class="distribusi-grid"></div>
+        </div>
+      </section>
+
+      <!-- FITUR 2: DATA PEGAWAI (CRUD) -->
+      <section id="tab-pegawai" class="tab-content">
+        <div class="toolbar no-print">
+          <input type="text" id="search-input" placeholder="Cari NIK, Nama, Jabatan, atau Unit Kayu Putih...">
+          <select id="filter-gerai">
+            <option value="">Semua Unit Kayu Putih</option>
+          </select>
+          <button onclick="bukaModalTambah()" class="btn btn-primary">+ Tambah Pegawai</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>NIK</th>
+                <th>Nama Lengkap</th>
+                <th>Jabatan</th>
+                <th>Penempatan Unit</th>
+                <th>Status</th>
+                <th>No. HP</th>
+                <th class="no-print">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-pegawai"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- FITUR 3: ABSENSI & SHIFT -->
+      <section id="tab-absensi" class="tab-content">
+        <div class="toolbar no-print">
+          <input type="text" id="search-absensi" placeholder="Cari pegawai untuk ubah shift/absensi...">
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>NIK</th>
+                <th>Nama Pegawai</th>
+                <th>Unit Kayu Putih</th>
+                <th>Jadwal Shift</th>
+                <th>Status Kehadiran</th>
+                <th class="no-print">Ubah Status</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-absensi"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- FITUR 4: MUTASI & PENEMPATAN -->
+      <section id="tab-mutasi" class="tab-content">
+        <div class="card no-print">
+          <h3>Form Mutasi / Rotasi Alfamart Kayu Putih</h3>
+          <form id="form-mutasi" class="inline-form">
+            <select id="mutasi-pegawai" required></select>
+            <select id="mutasi-gerai-baru" required></select>
+            <select id="mutasi-jabatan-baru" required>
+              <option value="Crew Store">Crew Store</option>
+              <option value="Kasir">Kasir</option>
+              <option value="Assistant Chief of Store (ACOS)">Assistant Chief of Store (ACOS)</option>
+              <option value="Chief of Store (COS)">Chief of Store (COS)</option>
+              <option value="Area Coordinator">Area Coordinator</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Proses Mutasi</button>
+          </form>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Tanggal</th>
+                <th>NIK & Nama</th>
+                <th>Unit Asal</th>
+                <th>Unit Tujuan</th>
+                <th>Jabatan Baru</th>
+                <th>Otorisasi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-mutasi"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- FITUR 5: REKAP PENGGAJIAN -->
+      <section id="tab-gaji" class="tab-content">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>NIK</th>
+                <th>Nama Pegawai</th>
+                <th>Jabatan</th>
+                <th>Gaji Pokok</th>
+                <th>Tunjangan Jabatan</th>
+                <th>Total Take Home Pay</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-gaji"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PROFIL PENULIS & ADMIN -->
+      <section id="tab-profil" class="tab-content">
+        <div class="profile-layout">
+          <div class="card profile-hero">
+            <div class="profile-badge-lg">ET</div>
+            <h2 id="profil-nama">ELLUAN TAKESAN</h2>
+            <p class="profile-role">Administrator & Penulis Sistem Kepegawaian Alfamart Kayu Putih</p>
+            <span class="status-active">● Status Akun: Aktif & Terverifikasi</span>
+          </div>
+
+          <div class="card">
+            <h3>Informasi Detail Admin & Penulis</h3>
+            <table class="profile-table">
+              <tbody>
+                <tr>
+                  <th>Nama Lengkap</th>
+                  <td>ELLUAN TAKESAN</td>
+                </tr>
+                <tr>
+                  <th>Peran Sistem</th>
+                  <td>Admin Utama & Penulis Aplikasi</td>
+                </tr>
+                <tr>
+                  <th>Username Login</th>
+                  <td>admin</td>
+                </tr>
+                <tr>
+                  <th>Wilayah Operasional</th>
+                  <td>Alfamart Kayu Putih (10 Unit Operasional)</td>
+                </tr>
+                <tr>
+                  <th>Hak Akses</th>
+                  <td>Kelola 70 Data Pegawai, Absensi & Shift, Mutasi Unit, Rekap Gaji, Cetak Laporan</td>
+                </tr>
+                <tr>
+                  <th>Catatan Penulis</th>
+                  <td>Sistem dirancang untuk mempermudah pengelolaan kepegawaian dan pencetakan laporan resmi Alfamart Kayu Putih.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer Tanda Tangan Cetak -->
+      <div class="print-footer">
+        <div class="ttd-box">
+          <p>Alfamart Kayu Putih</p>
+          <p>Mengetahui,</p>
+          <br><br><br>
+          <strong><u>ELLUAN TAKESAN</u></strong><br>
+          <span>ADMIN ALFAMART KAYU PUTIH</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Tambah / Edit Pegawai -->
+  <div id="modal-pegawai" class="modal no-print">
+    <div class="modal-content">
+      <h3 id="modal-title">Tambah Pegawai Alfamart Kayu Putih</h3>
+      <form id="form-pegawai">
+        <input type="hidden" id="edit-index">
+        <label>NIK Pegawai</label>
+        <input type="text" id="input-nik" required>
+        <label>Nama Lengkap</label>
+        <input type="text" id="input-nama" required>
+        <label>Jabatan</label>
+        <select id="input-jabatan" required>
+          <option value="Crew Store">Crew Store</option>
+          <option value="Kasir">Kasir</option>
+          <option value="Assistant Chief of Store (ACOS)">Assistant Chief of Store (ACOS)</option>
+          <option value="Chief of Store (COS)">Chief of Store (COS)</option>
+          <option value="Area Coordinator">Area Coordinator</option>
+        </select>
+        <label>Penempatan Unit Kayu Putih</label>
+        <select id="input-gerai" required></select>
+        <label>Status Karyawan</label>
+        <select id="input-status" required>
+          <option value="Tetap">Tetap</option>
+          <option value="Kontrak">Kontrak</option>
+        </select>
+        <label>No. HP / WhatsApp</label>
+        <input type="text" id="input-hp" required>
+        <div class="modal-actions">
+          <button type="button" onclick="tutupModal()" class="btn btn-secondary">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
